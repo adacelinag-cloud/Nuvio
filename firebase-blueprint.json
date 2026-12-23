@@ -1,0 +1,84 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "User profile and Nuvio assistant preferences",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID" },
+        "displayName": { "type": "string", "description": "User display name" },
+        "handle": { "type": "string", "description": "Short username handle without @" },
+        "photoUrl": { "type": "string", "description": "Optional profile photo URL" },
+        "language": { "type": "string", "enum": ["Español", "English", "Português", "Français"] },
+        "modelTier": { "type": "string", "enum": ["Nuvio Rápido", "Nuvio Pro"] },
+        "responseTone": { "type": "string", "enum": ["Natural", "Formal", "Conciso", "Creativo"] },
+        "saveHistory": { "type": "boolean", "description": "Whether chats are saved to history" },
+        "privacyMode": { "type": "string", "enum": ["Solo yo", "Temporal"] },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update" }
+      },
+      "required": ["userId", "displayName", "handle", "language", "modelTier", "responseTone", "saveHistory", "privacyMode", "createdAt", "updatedAt"]
+    },
+    "ChatConversation": {
+      "title": "ChatConversation",
+      "description": "Saved Nuvio AI conversation metadata",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID" },
+        "title": { "type": "string", "description": "Conversation title" },
+        "lastMessagePreview": { "type": "string", "description": "Preview snippet of the latest message" },
+        "pinned": { "type": "boolean", "description": "Whether the conversation is pinned to the top" },
+        "messageCount": { "type": "integer", "description": "Count of messages in the conversation" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update" }
+      },
+      "required": ["userId", "title", "lastMessagePreview", "pinned", "messageCount", "createdAt", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Single message inside a Nuvio conversation",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID" },
+        "role": { "type": "string", "enum": ["user", "model"] },
+        "text": { "type": "string", "description": "Message body text" },
+        "modelLabel": { "type": "string", "description": "Label of the assistant model used" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation" }
+      },
+      "required": ["userId", "role", "text", "modelLabel", "createdAt"]
+    },
+    "PromptTemplate": {
+      "title": "PromptTemplate",
+      "description": "Reusable prompt template (Indicación) in user's library",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID" },
+        "title": { "type": "string", "description": "Prompt title" },
+        "content": { "type": "string", "description": "Prompt text sent to Nuvio" },
+        "category": { "type": "string", "enum": ["Escritura", "Trabajo", "Estudio", "Código", "Hogar", "Personal"] },
+        "usageCount": { "type": "integer", "description": "Number of times this prompt was used" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update" }
+      },
+      "required": ["userId", "title", "content", "category", "usageCount", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "UserProfile" },
+      "description": "Per-user profile and assistant preferences"
+    },
+    "/users/{userId}/conversations/{conversationId}": {
+      "schema": { "$ref": "ChatConversation" },
+      "description": "Per-user saved AI conversations"
+    },
+    "/users/{userId}/conversations/{conversationId}/messages/{messageId}": {
+      "schema": { "$ref": "ChatMessage" },
+      "description": "Messages belonging to a user's conversation"
+    },
+    "/users/{userId}/prompts/{promptId}": {
+      "schema": { "$ref": "PromptTemplate" },
+      "description": "Per-user reusable prompt templates (Indicaciones)"
+    }
+  }
+}
